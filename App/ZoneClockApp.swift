@@ -145,9 +145,9 @@ struct ContentView: View {
                     Section("Menu Bar") {
                         Toggle("Show in the menu bar", isOn: $store.showMenuBar).toggleStyle(.switch)
                         if store.showMenuBar {
-                            MenuBarModePicker()
+                            MenuBarModeSwitch()
                             Text(store.menuBarIconOnly
-                                 ? "A globe icon sits in the menu bar. Click it to see all your clocks."
+                                 ? "A world clock icon sits in the menu bar. Click it to see all your clocks."
                                  : "Click the pin next to a city to show it in the menu bar. Hold ⌘ and drag a city in the menu bar to move it.")
                                 .font(.callout).foregroundStyle(.secondary)
                         }
@@ -235,15 +235,21 @@ private struct PinButton: View {
 }
 
 /// The panel that drops down from the menu bar clock.
-/// Chooses between pinned clocks and a single icon in the menu bar.
-struct MenuBarModePicker: View {
+/// Off: one clock per pinned city in the menu bar. On: a single globe icon.
+struct MenuBarModeSwitch: View {
     @EnvironmentObject private var store: ZoneStore
+    var compact = false
     var body: some View {
-        Picker("Menu bar shows", selection: $store.menuBarIconOnly) {
-            Text("Pinned clocks").tag(false)
-            Text("Icon only").tag(true)
+        if compact {
+            HStack {
+                Text("Menu bar icon only")
+                Spacer()
+                Toggle("Menu bar icon only", isOn: $store.menuBarIconOnly)
+                    .toggleStyle(.switch).labelsHidden().controlSize(.mini)
+            }
+        } else {
+            Toggle("Show icon only", isOn: $store.menuBarIconOnly).toggleStyle(.switch)
         }
-        .pickerStyle(.segmented)
     }
 }
 
@@ -278,8 +284,7 @@ struct MenuBarPanel: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 8) {
-                MenuBarModePicker()
-                    .padding(.bottom, 2)
+                MenuBarModeSwitch(compact: true)
                 HStack {
                     Text("24-hour clock")
                     Spacer()

@@ -61,7 +61,14 @@ final class StatusBarController: NSObject {
             guard let button = item.button else { continue }
             if key == globeKey {
                 button.title = ""
-                button.image = NSImage(systemSymbolName: "globe", accessibilityDescription: "ZoneClock")
+                // A globe with a clock badge reads as "world clock" at menu bar size.
+                let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
+                let image = (NSImage(systemSymbolName: "globe.badge.clock", accessibilityDescription: "ZoneClock")
+                    ?? NSImage(systemSymbolName: "clock", accessibilityDescription: "ZoneClock"))?
+                    .withSymbolConfiguration(config)
+                image?.isTemplate = true
+                button.image = image
+                button.toolTip = "ZoneClock"
             } else {
                 button.image = nil
                 button.title = store.menuBarText(for: key)
