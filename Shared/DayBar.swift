@@ -24,15 +24,18 @@ struct DayBar: View {
 
     var body: some View {
         GeometryReader { geo in
-            let x = geo.size.width * ZoneInfo.dayFraction(date, in: tz)
+            let width: CGFloat = geo.size.width
+            let dot: CGFloat = height + 4
+            let x: CGFloat = width * CGFloat(ZoneInfo.dayFraction(date, in: tz))
+            let dotX: CGFloat = min(max(x - dot / 2, 0), max(width - dot, 0))
             ZStack(alignment: .leading) {
                 Capsule().fill(Self.gradient).opacity(0.85)
                 Circle()
                     .fill(.white)
                     .overlay(Circle().strokeBorder(.black.opacity(0.25), lineWidth: 0.5))
                     .shadow(color: .black.opacity(0.3), radius: 1, y: 0.5)
-                    .frame(width: height + 4, height: height + 4)
-                    .offset(x: min(max(x - (height + 4) / 2, 0), geo.size.width - height - 4))
+                    .frame(width: dot, height: dot)
+                    .offset(x: dotX)
             }
             .frame(height: height + 4)
         }
