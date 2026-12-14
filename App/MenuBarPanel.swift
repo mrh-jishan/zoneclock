@@ -48,7 +48,11 @@ struct MenuBarPanel: View {
                         MainWindow.show()
                     }
                     Spacer()
-                    PanelButton(title: "Quit", systemImage: "power") { NSApp.terminate(nil) }
+                    PanelButton(title: "Quit", systemImage: "power") {
+                        AppDelegate.allowQuit = true
+                        NSApp.terminate(nil)
+                    }
+                    .help("Fully quit ZoneClock and remove it from the menu bar")
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)

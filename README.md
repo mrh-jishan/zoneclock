@@ -12,6 +12,7 @@ A small world clock for macOS (and iOS). See the current time and date in the ti
 - **Menu bar clock** next to the system clock, using the same system font. Pinned cities are grouped into one item, or shown as separate items you can ⌘-drag, or as just an icon.
 - **Day bar for each city**: 24 hour blocks (dark = night, orange = morning/evening, blue = 9–5 working hours) with a sun or moon on the current hour, so you can see at a glance whether someone is awake or at work.
 - **Clear dates** like "Today, Dec 14 · +8h" or "Tomorrow, Dec 15", so day changes are obvious.
+- Stays in the menu bar even after ⌘Q, until you turn it off. Opens at login automatically (you can switch that off).
 - 12/24-hour switch, Show in Dock, Open at login.
 - Light on resources: about 0% CPU when idle, about 50–60 MB of memory, and it wakes once a minute to update the menu bar.
 
@@ -81,7 +82,9 @@ Then open ZoneClock normally. This removes the "downloaded from the internet" fl
 | Move the menu bar clock | Hold **⌘** and drag it in the menu bar |
 | One item vs separate items vs icon only | Settings › **Group clocks into one item** / **Show icon only** |
 | Hide the Dock icon | Settings › turn off **Show in Dock** |
-| Quit | Menu bar panel › **Quit** |
+| Close the window | ⌘Q, ⌘W or the red button: the menu bar clock keeps running |
+| Remove it from the menu bar | Settings › turn off **Show in the menu bar** |
+| Fully quit | Menu bar panel › **Quit** |
 
 ## Uninstall
 
