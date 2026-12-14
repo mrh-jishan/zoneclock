@@ -141,8 +141,9 @@ struct ContentView: View {
                         Text(ZoneInfo.longDate(context.date, in: .current))
                     }
 
-                    #if os(macOS)
-                    Section("Menu Bar") {
+                    Section("Settings") {
+                        Toggle("24-hour clock", isOn: $store.use24Hour).toggleStyle(.switch)
+                        #if os(macOS)
                         Toggle("Show in the menu bar", isOn: $store.showMenuBar).toggleStyle(.switch)
                         if store.showMenuBar {
                             MenuBarModeSwitch()
@@ -151,8 +152,8 @@ struct ContentView: View {
                                  : "Click the pin next to a city to show it in the menu bar. Hold ⌘ and drag a city in the menu bar to move it.")
                                 .font(.callout).foregroundStyle(.secondary)
                         }
+                        #endif
                     }
-                    #endif
 
                     Section("Widget") {
                         Label {
@@ -174,9 +175,6 @@ struct ContentView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Button { showingPicker = true } label: { Label("Add Time Zone", systemImage: "plus") }
                 }
-                ToolbarItem {
-                    TwentyFourHourSwitch()
-                }
                 #if os(iOS)
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
                 #endif
@@ -193,25 +191,6 @@ struct ContentView: View {
         #else
         "Right-click the desktop > Edit Widgets, search for ZoneClock and drag it out. Then right-click the widget > Edit \"World Clock\" to choose its time zones."
         #endif
-    }
-}
-
-private struct TwentyFourHourSwitch: View {
-    @EnvironmentObject private var store: ZoneStore
-    var body: some View {
-        HStack(spacing: 6) {
-            Text("24h")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(store.use24Hour ? .primary : .secondary)
-            Toggle("24-Hour Clock", isOn: $store.use24Hour)
-                .toggleStyle(.switch)
-                .labelsHidden()
-                #if os(macOS)
-                .controlSize(.small)
-                #endif
-        }
-        .padding(.horizontal, 4)
-        .animation(.snappy, value: store.use24Hour)
     }
 }
 
