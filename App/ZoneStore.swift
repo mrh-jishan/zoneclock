@@ -53,6 +53,7 @@ final class ZoneStore: ObservableObject {
                 self?.scheduleTick()
             }
         }
+        t.tolerance = 0.5   // let macOS batch this wake-up with other timers (saves energy)
         RunLoop.main.add(t, forMode: .common)
         timer = t
     }
