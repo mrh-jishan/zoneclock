@@ -102,7 +102,7 @@ Set your own team under *Signing & Capabilities* to run it on your Mac or iPhone
 Push a tag and GitHub Actions builds the app and attaches a DMG and zip to a GitHub Release:
 
 ```sh
-git tag v1.0.1 && git push origin v1.0.1
+git tag v2.0.1 && git push origin v2.0.1
 ```
 
 Or run the **Build & Release** workflow manually from the Actions tab with a version number.
