@@ -62,8 +62,8 @@ private struct ZoneRow: View {
                         .foregroundStyle(isLocal ? Color.accentColor : .primary)
                         .lineLimit(1)
                 }
-                Text(compact ? ZoneInfo.shortDate(date, in: tz)
-                             : "\(ZoneInfo.shortDate(date, in: tz)) · \(ZoneInfo.relativeOffset(tz, at: date))")
+                Text(compact ? "\(ZoneInfo.relativeDay(date, in: tz)), \(ZoneInfo.monthDay(date, in: tz))"
+                             : ZoneInfo.subtitle(date, in: tz))
                     .font(.system(size: compact ? 9.5 : 11))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -162,10 +162,13 @@ struct ZoneClockView: View {
                     .foregroundStyle(.tertiary)
             }
             .padding(.bottom, 6)
-            ForEach(Array(zones(7).enumerated()), id: \.offset) { i, id in
+            ForEach(Array(zones(6).enumerated()), id: \.offset) { i, id in
                 if i > 0 { Divider().opacity(0.5) }
-                ZoneRow(id: id, date: entry.date, use24Hour: entry.use24Hour, highlightLocal: entry.highlightLocal)
-                    .padding(.vertical, 5)
+                VStack(spacing: 4) {
+                    ZoneRow(id: id, date: entry.date, use24Hour: entry.use24Hour, highlightLocal: entry.highlightLocal)
+                    DayBar(date: entry.date, tz: TimeZone(identifier: id) ?? .current, height: 3)
+                }
+                .padding(.vertical, 4)
             }
             Spacer(minLength: 0)
         }
@@ -213,10 +216,12 @@ private struct Tile: View {
                     .lineLimit(1)
             }
             ClockText(date: entry.date, tz: tz, use24Hour: entry.use24Hour, size: 24)
-            Text("\(ZoneInfo.shortDate(entry.date, in: tz)) · \(ZoneInfo.relativeOffset(tz, at: entry.date))")
+            Text(ZoneInfo.subtitle(entry.date, in: tz))
                 .font(.system(size: 10))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+            DayBar(date: entry.date, tz: tz, height: 3)
+                .padding(.top, 2)
         }
         .minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, alignment: .leading)

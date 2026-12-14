@@ -19,15 +19,23 @@ final class StatusBarController: NSObject {
     func start() {
         popover.behavior = .transient
         popover.animates = true
-        popover.contentViewController = NSHostingController(
+        let host = NSHostingController(
             rootView: MenuBarPanel(close: { [weak self] in self?.popover.performClose(nil) })
                 .environmentObject(ZoneStore.shared)
         )
+        host.sizingOptions = .preferredContentSize   // grow/shrink with the panel (e.g. Settings)
+        popover.contentViewController = host
         // Re-sync after every store change (pins, 24h, the minute tick).
         cancellable = store.objectWillChange
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.sync() }
         sync()
+        // Launch with --show-panel to open the panel right away (handy for screenshots/testing).
+        if ProcessInfo.processInfo.arguments.contains("--show-panel") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                if let button = self?.items.values.first?.button { self?.toggle(button) }
+            }
+        }
     }
 
     private func sync() {

@@ -10,13 +10,20 @@
 		15D857C4F5A6E74CD148DC08 /* ZoneInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DEC4B09B464FA352E29108B /* ZoneInfo.swift */; };
 		27F397C57AEDADBF891C7E83 /* ZoneIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AECE3D60B4707DA35B4FD0BF /* ZoneIntent.swift */; };
 		2C38B8F6D0BD3E6AA6A1BD08 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6A22FFA0367D002B006020CE /* Assets.xcassets */; };
+		536CF4E90164150B29E6F2D8 /* DayBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95D2B35B43BAC79B86B01EBF /* DayBar.swift */; };
 		A865369719D34C982CE9C264 /* ZoneInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DEC4B09B464FA352E29108B /* ZoneInfo.swift */; };
+		AD6567BBB89F65B5CCE9AC30 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = D03597A27C447AB98D277BA9 /* Components.swift */; };
+		AE8450454D56B60FA96FCEBD /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B60DB832FA2A9DB02F22D56 /* MainView.swift */; };
+		B694D90072938EA144205817 /* ZoneStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1EE0DF004448029F04BC592 /* ZoneStore.swift */; };
 		BAE83EE84251A3CE298C4F1F /* ZoneClockApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7943FA82647E5591F7B70D9F /* ZoneClockApp.swift */; };
+		CF4832E8F754890E1FD0EC58 /* ZonePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F930B9FACC49043EA2128E6C /* ZonePicker.swift */; };
 		D0E73F0E8907D07FC53DB2B7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F1FAC93544D9466F56AA4611 /* Assets.xcassets */; };
 		D21B3B59509D043BE2E25A29 /* ZoneClockWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E26809C962EF2AA15B83F84 /* ZoneClockWidget.swift */; };
 		D2F2F6062ABD1718A753B020 /* ZoneClockWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8F950001331A0481B97FA8AC /* ZoneClockWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DAA95522414487427025FC27 /* DayBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95D2B35B43BAC79B86B01EBF /* DayBar.swift */; };
 		ECB02AC587EFC94BBC4C2CE4 /* ZoneIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AECE3D60B4707DA35B4FD0BF /* ZoneIntent.swift */; };
 		EE6589B10169468518B6480E /* StatusBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1129D145119EC6AA435BE770 /* StatusBar.swift */; };
+		F07BEA1F64CC9EFA447FF772 /* MenuBarPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEFCEDB438FA0A99A6092E45 /* MenuBarPanel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -46,22 +53,29 @@
 /* Begin PBXFileReference section */
 		07C6583C4DBFC7733B024CBC /* ZoneClock-macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "ZoneClock-macOS.entitlements"; sourceTree = "<group>"; };
 		1129D145119EC6AA435BE770 /* StatusBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBar.swift; sourceTree = "<group>"; };
+		5B60DB832FA2A9DB02F22D56 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
 		6A22FFA0367D002B006020CE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7943FA82647E5591F7B70D9F /* ZoneClockApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneClockApp.swift; sourceTree = "<group>"; };
 		8669A484445E396669CD1AA8 /* ZoneClock.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ZoneClock.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8F950001331A0481B97FA8AC /* ZoneClockWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ZoneClockWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		95D2B35B43BAC79B86B01EBF /* DayBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayBar.swift; sourceTree = "<group>"; };
 		98FF11780AC3752A719F0A6D /* ZoneClockWidget-macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "ZoneClockWidget-macOS.entitlements"; sourceTree = "<group>"; };
 		9DEC4B09B464FA352E29108B /* ZoneInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneInfo.swift; sourceTree = "<group>"; };
 		9E26809C962EF2AA15B83F84 /* ZoneClockWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneClockWidget.swift; sourceTree = "<group>"; };
 		ADA4CBFFAF7FF4495BB72246 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		AECE3D60B4707DA35B4FD0BF /* ZoneIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneIntent.swift; sourceTree = "<group>"; };
+		D03597A27C447AB98D277BA9 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		DEFCEDB438FA0A99A6092E45 /* MenuBarPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarPanel.swift; sourceTree = "<group>"; };
+		E1EE0DF004448029F04BC592 /* ZoneStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneStore.swift; sourceTree = "<group>"; };
 		F1FAC93544D9466F56AA4611 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F930B9FACC49043EA2128E6C /* ZonePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZonePicker.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
 		68F77D551AB40BE799BB69B6 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				95D2B35B43BAC79B86B01EBF /* DayBar.swift */,
 				9DEC4B09B464FA352E29108B /* ZoneInfo.swift */,
 				AECE3D60B4707DA35B4FD0BF /* ZoneIntent.swift */,
 			);
@@ -102,9 +116,14 @@
 			isa = PBXGroup;
 			children = (
 				6A22FFA0367D002B006020CE /* Assets.xcassets */,
+				D03597A27C447AB98D277BA9 /* Components.swift */,
+				5B60DB832FA2A9DB02F22D56 /* MainView.swift */,
+				DEFCEDB438FA0A99A6092E45 /* MenuBarPanel.swift */,
 				1129D145119EC6AA435BE770 /* StatusBar.swift */,
 				07C6583C4DBFC7733B024CBC /* ZoneClock-macOS.entitlements */,
 				7943FA82647E5591F7B70D9F /* ZoneClockApp.swift */,
+				F930B9FACC49043EA2128E6C /* ZonePicker.swift */,
+				E1EE0DF004448029F04BC592 /* ZoneStore.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -213,10 +232,16 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AD6567BBB89F65B5CCE9AC30 /* Components.swift in Sources */,
+				DAA95522414487427025FC27 /* DayBar.swift in Sources */,
+				AE8450454D56B60FA96FCEBD /* MainView.swift in Sources */,
+				F07BEA1F64CC9EFA447FF772 /* MenuBarPanel.swift in Sources */,
 				EE6589B10169468518B6480E /* StatusBar.swift in Sources */,
 				BAE83EE84251A3CE298C4F1F /* ZoneClockApp.swift in Sources */,
 				15D857C4F5A6E74CD148DC08 /* ZoneInfo.swift in Sources */,
 				27F397C57AEDADBF891C7E83 /* ZoneIntent.swift in Sources */,
+				CF4832E8F754890E1FD0EC58 /* ZonePicker.swift in Sources */,
+				B694D90072938EA144205817 /* ZoneStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -224,6 +249,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				536CF4E90164150B29E6F2D8 /* DayBar.swift in Sources */,
 				D21B3B59509D043BE2E25A29 /* ZoneClockWidget.swift in Sources */,
 				A865369719D34C982CE9C264 /* ZoneInfo.swift in Sources */,
 				ECB02AC587EFC94BBC4C2CE4 /* ZoneIntent.swift in Sources */,

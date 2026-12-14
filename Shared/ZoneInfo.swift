@@ -101,6 +101,41 @@ enum ZoneInfo {
         formatter("EEEEMMMMdy", tz) { $0.setLocalizedDateFormatFromTemplate("EEEEMMMMdy") }.string(from: date)
     }
 
+    /// "Today", "Tomorrow" or "Yesterday" relative to the device's own calendar day.
+    static func relativeDay(_ date: Date, in tz: TimeZone) -> String {
+        // Read the calendar date in each zone, then compare those dates as plain days in UTC.
+        var utc = Calendar(identifier: .gregorian); utc.timeZone = TimeZone(identifier: "UTC")!
+        func ymd(_ zone: TimeZone) -> Date? {
+            var cal = Calendar(identifier: .gregorian); cal.timeZone = zone
+            return utc.date(from: cal.dateComponents([.year, .month, .day], from: date))
+        }
+        guard let there = ymd(tz), let here = ymd(.current) else { return "" }
+        let diff = utc.dateComponents([.day], from: here, to: there).day ?? 0
+        switch diff {
+        case 0: return "Today"
+        case 1: return "Tomorrow"
+        case -1: return "Yesterday"
+        default: return diff > 0 ? "+\(diff) days" : "\(diff) days"
+        }
+    }
+
+    /// "Dec 14" localized.
+    static func monthDay(_ date: Date, in tz: TimeZone) -> String {
+        formatter("MMMd", tz) { $0.setLocalizedDateFormatFromTemplate("MMMd") }.string(from: date)
+    }
+
+    /// "Today, Dec 14 · -13h" (or "Same time" for zones matching the device).
+    static func subtitle(_ date: Date, in tz: TimeZone) -> String {
+        "\(relativeDay(date, in: tz)), \(monthDay(date, in: tz)) · \(relativeOffset(tz, at: date))"
+    }
+
+    /// How far through its own day the zone is, 0...1.
+    static func dayFraction(_ date: Date, in tz: TimeZone) -> Double {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = tz
+        let c = cal.dateComponents([.hour, .minute], from: date)
+        return (Double(c.hour ?? 0) * 60 + Double(c.minute ?? 0)) / 1440
+    }
+
     static func hour(_ date: Date, in tz: TimeZone) -> Int {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
