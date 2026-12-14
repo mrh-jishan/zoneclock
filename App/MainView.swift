@@ -35,6 +35,9 @@ struct ContentView: View {
                         Toggle("Show in the menu bar", isOn: $store.showMenuBar).toggleStyle(.switch)
                         if store.showMenuBar {
                             Toggle("Show icon only", isOn: $store.menuBarIconOnly).toggleStyle(.switch)
+                            if !store.menuBarIconOnly {
+                                Toggle("Group clocks into one item", isOn: $store.menuBarGrouped).toggleStyle(.switch)
+                            }
                         }
                         Toggle("Show in Dock", isOn: $store.showInDock).toggleStyle(.switch)
                         #endif
@@ -45,7 +48,9 @@ struct ContentView: View {
                         if store.showMenuBar {
                             Text(store.menuBarIconOnly
                                  ? "A world clock icon sits in the menu bar. Click it to see all your clocks."
-                                 : "Pinned cities show in the menu bar. Hold ⌘ and drag one there to move it.")
+                                 : store.menuBarGrouped
+                                    ? "Pinned cities share one menu bar item; click it to see all clocks. Reorder them by dragging cities above. Hold ⌘ and drag the item to move it."
+                                    : "Each pinned city is its own menu bar item. Hold ⌘ and drag one to move it.")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         #endif

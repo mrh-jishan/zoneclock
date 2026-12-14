@@ -14,6 +14,7 @@ final class StatusBarController: NSObject {
     private var cancellable: AnyCancellable?
     private let popover = NSPopover()
     private let globeKey = "__globe"
+    private let groupKey = "__group"
     private var store: ZoneStore { ZoneStore.shared }
 
     func start() {
@@ -41,8 +42,10 @@ final class StatusBarController: NSObject {
     private func sync() {
         var wanted: [String] = []
         if store.showMenuBar {
-            wanted = store.menuBarIconOnly ? [] : store.ids.filter(store.menuBarIds.contains)
-            if wanted.isEmpty { wanted = [globeKey] }
+            let pinned = store.menuBarIconOnly ? [] : store.ids.filter(store.menuBarIds.contains)
+            if pinned.isEmpty { wanted = [globeKey] }
+            else if store.menuBarGrouped { wanted = [groupKey] }
+            else { wanted = pinned }
         }
 
         // If the item the panel hangs from is about to go away, reopen it on the new one.
@@ -77,6 +80,12 @@ final class StatusBarController: NSObject {
                 image?.isTemplate = true
                 button.image = image
                 button.toolTip = "ZoneClock"
+            } else if key == groupKey {
+                // All pinned cities in one item, in the app's list order.
+                let pinned = store.ids.filter(store.menuBarIds.contains)
+                button.image = nil
+                button.title = pinned.map(store.menuBarText(for:)).joined(separator: "   ")
+                button.toolTip = pinned.map(ZoneInfo.city).joined(separator: ", ")
             } else {
                 button.image = nil
                 button.title = store.menuBarText(for: key)

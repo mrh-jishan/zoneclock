@@ -86,6 +86,9 @@ struct MenuBarPanel: View {
             if showSettings {
                 VStack(spacing: 9) {
                     SwitchRow(title: "Menu bar icon only", isOn: $store.menuBarIconOnly)
+                    if !store.menuBarIconOnly {
+                        SwitchRow(title: "Group clocks into one item", isOn: $store.menuBarGrouped)
+                    }
                     SwitchRow(title: "24-hour clock", isOn: $store.use24Hour)
                     SwitchRow(title: "Show in Dock", isOn: $store.showInDock)
                     SwitchRow(title: "Open at login", isOn: $launchAtLogin)

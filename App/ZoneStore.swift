@@ -16,6 +16,8 @@ final class ZoneStore: ObservableObject {
     @Published var showMenuBar: Bool { didSet { defaults.set(showMenuBar, forKey: "showMenuBar") } }
     /// true: a single globe icon in the menu bar; false: one clock per pinned city.
     @Published var menuBarIconOnly: Bool { didSet { defaults.set(menuBarIconOnly, forKey: "menuBarIconOnly") } }
+    /// true: all pinned clocks share one menu bar item (one click target); false: one item per city.
+    @Published var menuBarGrouped: Bool { didSet { defaults.set(menuBarGrouped, forKey: "menuBarGrouped") } }
     @Published var showInDock: Bool {
         didSet {
             defaults.set(showInDock, forKey: "showInDock")
@@ -38,6 +40,7 @@ final class ZoneStore: ObservableObject {
             ?? Array(ids.filter { $0 != TimeZone.current.identifier }.prefix(2))
         showMenuBar = defaults.object(forKey: "showMenuBar") as? Bool ?? true
         menuBarIconOnly = defaults.bool(forKey: "menuBarIconOnly")
+        menuBarGrouped = defaults.object(forKey: "menuBarGrouped") as? Bool ?? true
         showInDock = defaults.object(forKey: "showInDock") as? Bool ?? true
         scheduleTick()
     }
