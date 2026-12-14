@@ -103,6 +103,8 @@ final class ZoneStore: ObservableObject {
 
     func add(_ id: String) { if !ids.contains(id) { ids.append(id) } }
 
+    func remove(_ id: String) { ids.removeAll { $0 == id } }
+
     func isPinned(_ id: String) -> Bool { menuBarIds.contains(id) }
 
     func togglePin(_ id: String) {
@@ -128,12 +130,7 @@ struct ContentView: View {
                 List {
                     Section {
                         ForEach(store.ids, id: \.self) { id in
-                            HStack(spacing: 8) {
-                                #if os(macOS)
-                                PinButton(id: id)
-                                #endif
-                                ClockRow(id: id, date: context.date, use24Hour: store.use24Hour)
-                            }
+                            ZoneListRow(id: id, date: context.date)
                         }
                         .onDelete { store.ids.remove(atOffsets: $0) }
                         .onMove { store.ids.move(fromOffsets: $0, toOffset: $1) }
@@ -191,6 +188,47 @@ struct ContentView: View {
         #else
         "Right-click the desktop > Edit Widgets, search for ZoneClock and drag it out. Then right-click the widget > Edit \"World Clock\" to choose its time zones."
         #endif
+    }
+}
+
+/// A city in the main list: pin + clock, with a hover remove button and a right-click menu.
+private struct ZoneListRow: View {
+    @EnvironmentObject private var store: ZoneStore
+    let id: String
+    let date: Date
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            #if os(macOS)
+            PinButton(id: id)
+            #endif
+            ClockRow(id: id, date: date, use24Hour: store.use24Hour)
+            #if os(macOS)
+            Button {
+                withAnimation { store.remove(id) }
+            } label: {
+                Image(systemName: "minus.circle.fill")
+                    .font(.system(size: 15))
+                    .foregroundStyle(.white, .red)
+            }
+            .buttonStyle(.plain)
+            .help("Remove \(ZoneInfo.city(id))")
+            .opacity(hovering ? 1 : 0)
+            .allowsHitTesting(hovering)
+            #endif
+        }
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+        .contextMenu {
+            #if os(macOS)
+            Button(store.isPinned(id) ? "Remove from Menu Bar" : "Show in Menu Bar") { store.togglePin(id) }
+            Divider()
+            #endif
+            Button("Remove \(ZoneInfo.city(id))", role: .destructive) {
+                withAnimation { store.remove(id) }
+            }
+        }
     }
 }
 
