@@ -54,7 +54,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG=v${{ steps.v.outputs.version }}
-          NOTES="Download **ZoneClock-${{ steps.v.outputs.version }}.dmg**, open it and drag ZoneClock to Applications. First launch: the app is not notarized, so follow "First launch: allow the app in Security settings" in the README."
+          NOTES="Download **ZoneClock-${{ steps.v.outputs.version }}.dmg**, open it and drag ZoneClock to Applications. First launch: the app is not notarized, so follow the README section 'First launch: allow the app in Security settings'."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
           else
