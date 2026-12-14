@@ -16,6 +16,7 @@
 		D21B3B59509D043BE2E25A29 /* ZoneClockWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E26809C962EF2AA15B83F84 /* ZoneClockWidget.swift */; };
 		D2F2F6062ABD1718A753B020 /* ZoneClockWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8F950001331A0481B97FA8AC /* ZoneClockWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		ECB02AC587EFC94BBC4C2CE4 /* ZoneIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AECE3D60B4707DA35B4FD0BF /* ZoneIntent.swift */; };
+		EE6589B10169468518B6480E /* StatusBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1129D145119EC6AA435BE770 /* StatusBar.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -44,6 +45,7 @@
 
 /* Begin PBXFileReference section */
 		07C6583C4DBFC7733B024CBC /* ZoneClock-macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "ZoneClock-macOS.entitlements"; sourceTree = "<group>"; };
+		1129D145119EC6AA435BE770 /* StatusBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBar.swift; sourceTree = "<group>"; };
 		6A22FFA0367D002B006020CE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7943FA82647E5591F7B70D9F /* ZoneClockApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneClockApp.swift; sourceTree = "<group>"; };
 		8669A484445E396669CD1AA8 /* ZoneClock.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ZoneClock.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -100,6 +102,7 @@
 			isa = PBXGroup;
 			children = (
 				6A22FFA0367D002B006020CE /* Assets.xcassets */,
+				1129D145119EC6AA435BE770 /* StatusBar.swift */,
 				07C6583C4DBFC7733B024CBC /* ZoneClock-macOS.entitlements */,
 				7943FA82647E5591F7B70D9F /* ZoneClockApp.swift */,
 			);
@@ -210,6 +213,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EE6589B10169468518B6480E /* StatusBar.swift in Sources */,
 				BAE83EE84251A3CE298C4F1F /* ZoneClockApp.swift in Sources */,
 				15D857C4F5A6E74CD148DC08 /* ZoneInfo.swift in Sources */,
 				27F397C57AEDADBF891C7E83 /* ZoneIntent.swift in Sources */,
