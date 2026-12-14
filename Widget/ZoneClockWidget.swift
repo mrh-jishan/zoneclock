@@ -113,9 +113,11 @@ private struct DayNightIcon: View {
 struct ZoneClockView: View {
     @Environment(\.widgetFamily) private var family
     let entry: ZoneEntry
+    /// Forces a layout outside WidgetKit (used to render README screenshots).
+    var familyOverride: WidgetFamily? = nil
 
     var body: some View {
-        switch family {
+        switch familyOverride ?? family {
         case .systemSmall: small
         case .systemMedium: medium
         #if os(iOS)
