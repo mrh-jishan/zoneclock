@@ -61,6 +61,8 @@ final class ZoneStore: ObservableObject {
     /// Zones pinned to the macOS menu bar, kept in the same order as `ids`.
     @Published var menuBarIds: [String] { didSet { defaults.set(menuBarIds, forKey: "menuBarZones") } }
     @Published var showMenuBar: Bool { didSet { defaults.set(showMenuBar, forKey: "showMenuBar") } }
+    /// true: a single globe icon in the menu bar; false: one clock per pinned city.
+    @Published var menuBarIconOnly: Bool { didSet { defaults.set(menuBarIconOnly, forKey: "menuBarIconOnly") } }
     @Published var showInDock: Bool {
         didSet {
             defaults.set(showInDock, forKey: "showInDock")
@@ -82,6 +84,7 @@ final class ZoneStore: ObservableObject {
         menuBarIds = defaults.stringArray(forKey: "menuBarZones")
             ?? Array(ids.filter { $0 != TimeZone.current.identifier }.prefix(2))
         showMenuBar = defaults.object(forKey: "showMenuBar") as? Bool ?? true
+        menuBarIconOnly = defaults.bool(forKey: "menuBarIconOnly")
         showInDock = defaults.object(forKey: "showInDock") as? Bool ?? true
         scheduleTick()
     }
@@ -140,9 +143,14 @@ struct ContentView: View {
 
                     #if os(macOS)
                     Section("Menu Bar") {
-                        Toggle("Show clocks in the menu bar", isOn: $store.showMenuBar).toggleStyle(.switch)
-                        Text("Click the pin next to a city to show it in the menu bar. Hold ⌘ and drag a city in the menu bar to move it.")
-                            .font(.callout).foregroundStyle(.secondary)
+                        Toggle("Show in the menu bar", isOn: $store.showMenuBar).toggleStyle(.switch)
+                        if store.showMenuBar {
+                            MenuBarModePicker()
+                            Text(store.menuBarIconOnly
+                                 ? "A globe icon sits in the menu bar. Click it to see all your clocks."
+                                 : "Click the pin next to a city to show it in the menu bar. Hold ⌘ and drag a city in the menu bar to move it.")
+                                .font(.callout).foregroundStyle(.secondary)
+                        }
                     }
                     #endif
 
@@ -227,6 +235,18 @@ private struct PinButton: View {
 }
 
 /// The panel that drops down from the menu bar clock.
+/// Chooses between pinned clocks and a single icon in the menu bar.
+struct MenuBarModePicker: View {
+    @EnvironmentObject private var store: ZoneStore
+    var body: some View {
+        Picker("Menu bar shows", selection: $store.menuBarIconOnly) {
+            Text("Pinned clocks").tag(false)
+            Text("Icon only").tag(true)
+        }
+        .pickerStyle(.segmented)
+    }
+}
+
 /// Remembers SwiftUI's openWindow action so AppKit code can reopen the main window.
 private struct WindowOpenerCapture: View {
     @Environment(\.openWindow) private var openWindow
@@ -258,6 +278,8 @@ struct MenuBarPanel: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 8) {
+                MenuBarModePicker()
+                    .padding(.bottom, 2)
                 HStack {
                     Text("24-hour clock")
                     Spacer()

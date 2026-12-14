@@ -33,10 +33,16 @@ final class StatusBarController: NSObject {
     private func sync() {
         var wanted: [String] = []
         if store.showMenuBar {
-            wanted = store.ids.filter(store.menuBarIds.contains)
+            wanted = store.menuBarIconOnly ? [] : store.ids.filter(store.menuBarIds.contains)
             if wanted.isEmpty { wanted = [globeKey] }
         }
 
+        // If the item the panel hangs from is about to go away, reopen it on the new one.
+        var reopen = false
+        if popover.isShown, items.keys.contains(where: { !wanted.contains($0) }) {
+            popover.close()
+            reopen = true
+        }
         for (key, item) in items where !wanted.contains(key) {
             NSStatusBar.system.removeStatusItem(item)
             items[key] = nil
@@ -60,6 +66,12 @@ final class StatusBarController: NSObject {
                 button.image = nil
                 button.title = store.menuBarText(for: key)
                 button.toolTip = ZoneInfo.city(key)
+            }
+        }
+
+        if reopen, let first = wanted.first, let button = items[first]?.button {
+            DispatchQueue.main.async { [weak self] in
+                self?.popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             }
         }
     }
