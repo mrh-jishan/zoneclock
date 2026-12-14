@@ -36,7 +36,6 @@ struct ZoneClockRow<Accessory: View>: View {
     let use24Hour: Bool
     var pinned = false
     var compact = false
-    var traveling = false
     @ViewBuilder var accessory: () -> Accessory
 
     var body: some View {
@@ -66,7 +65,7 @@ struct ZoneClockRow<Accessory: View>: View {
                 Spacer(minLength: 6)
                 accessory()
                 TimeText(date: date, tz: tz, use24Hour: use24Hour,
-                         size: compact ? 20 : 28, highlighted: traveling)
+                         size: compact ? 20 : 28)
             }
             DayBar(date: date, tz: tz, height: compact ? 3 : 4)
         }
@@ -75,8 +74,8 @@ struct ZoneClockRow<Accessory: View>: View {
 }
 
 extension ZoneClockRow where Accessory == EmptyView {
-    init(id: String, date: Date, use24Hour: Bool, pinned: Bool = false, compact: Bool = false, traveling: Bool = false) {
-        self.init(id: id, date: date, use24Hour: use24Hour, pinned: pinned, compact: compact, traveling: traveling) { EmptyView() }
+    init(id: String, date: Date, use24Hour: Bool, pinned: Bool = false, compact: Bool = false) {
+        self.init(id: id, date: date, use24Hour: use24Hour, pinned: pinned, compact: compact) { EmptyView() }
     }
 }
 
@@ -98,62 +97,21 @@ struct HeroClock: View {
     let date: Date
     let use24Hour: Bool
     var compact = false
-    var traveling = false
 
     var body: some View {
         let tz = TimeZone.current
         VStack(alignment: .leading, spacing: compact ? 0 : 2) {
-            Text("\(ZoneInfo.city(tz.identifier)) · \(traveling ? "Planned Time" : "Local Time")".uppercased())
+            Text("\(ZoneInfo.city(tz.identifier)) · Local Time".uppercased())
                 .font(.system(size: compact ? 10 : 11, weight: .semibold))
                 .tracking(0.6)
-                .foregroundStyle(traveling ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                .foregroundStyle(.secondary)
             TimeText(date: date, tz: tz, use24Hour: use24Hour,
-                     size: compact ? 34 : 54, weight: .light, highlighted: traveling)
+                     size: compact ? 34 : 54, weight: .light)
             Text(ZoneInfo.longDate(date, in: tz))
                 .font(.system(size: compact ? 12 : 14))
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// A slider that shifts every clock forward or back, for planning across zones.
-struct TimeTravelControl: View {
-    @Binding var minutes: Double
-    var compact = false
-
-    private var label: String {
-        guard minutes != 0 else { return "Now" }
-        let m = Int(abs(minutes)), sign = minutes > 0 ? "+" : "-"
-        return m % 60 == 0 ? "\(sign)\(m / 60)h" : "\(sign)\(m / 60)h \(m % 60)m"
-    }
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "clock.arrow.2.circlepath")
-                .foregroundStyle(minutes == 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
-                .help("Drag to see the time everywhere at another moment")
-            Slider(value: $minutes, in: -720...720, step: 15)
-                .controlSize(compact ? .mini : .small)
-                .tint(minutes == 0 ? Color.secondary.opacity(0.35) : Color.accentColor)
-            Text(label)
-                .font(.system(size: compact ? 11 : 12, weight: .semibold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(minutes == 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
-                .frame(width: 52, alignment: .trailing)
-            Button {
-                withAnimation(.snappy) { minutes = 0 }
-            } label: {
-                Image(systemName: "arrow.uturn.backward.circle.fill")
-                    .font(.system(size: compact ? 14 : 16))
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
-            .opacity(minutes == 0 ? 0 : 1)
-            .disabled(minutes == 0)
-            .help("Back to now")
-            .accessibilityLabel("Back to now")
-        }
     }
 }
 

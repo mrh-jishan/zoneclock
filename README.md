@@ -4,7 +4,7 @@ A small world clock for macOS (and iOS): see the current time and date in the ti
 
 - **Widget** (small / medium / large, plus iPhone Lock Screen): pick its time zones with *Edit Widget*.
 - **Menu bar**: pinned cities shown next to the system clock, grouped into one item or as separate items (⌘-drag to move), or just an icon.
-- **App**: big local clock, a day bar per city (night / sunrise / day / sunset), "Today / Tomorrow" dates, and a time-travel slider for planning across zones.
+- **App**: big local clock, a day bar per city (night / sunrise / day / sunset) and "Today / Tomorrow" dates.
 - 12 / 24-hour switch, show in Dock, open at login.
 
 ## Install on a Mac

@@ -6,15 +6,14 @@ import SwiftUI
 struct MenuBarPanel: View {
     @EnvironmentObject private var store: ZoneStore
     var close: () -> Void = {}
-    @State private var travelMinutes: Double = 0
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var showSettings = false
 
     var body: some View {
         TimelineView(.everyMinute) { context in
-            let date = context.date.addingTimeInterval(travelMinutes * 60)
+            let date = context.date
             VStack(alignment: .leading, spacing: 0) {
-                HeroClock(date: date, use24Hour: store.use24Hour, compact: true, traveling: travelMinutes != 0)
+                HeroClock(date: date, use24Hour: store.use24Hour, compact: true)
                     .padding(.horizontal, 16)
                     .padding(.top, 14)
                     .padding(.bottom, 10)
@@ -29,19 +28,13 @@ struct MenuBarPanel: View {
                                 .padding(16)
                         }
                         ForEach(store.ids, id: \.self) { id in
-                            PanelRow(id: id, date: date, traveling: travelMinutes != 0)
+                            PanelRow(id: id, date: date)
                         }
                     }
                     .padding(.vertical, 4)
                 }
                 .frame(maxHeight: 380)
                 .fixedSize(horizontal: false, vertical: true)
-
-                Divider()
-
-                TimeTravelControl(minutes: $travelMinutes, compact: true)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
 
                 Divider()
 
@@ -124,12 +117,11 @@ private struct PanelRow: View {
     @EnvironmentObject private var store: ZoneStore
     let id: String
     let date: Date
-    let traveling: Bool
     @State private var hovering = false
 
     var body: some View {
         ZoneClockRow(id: id, date: date, use24Hour: store.use24Hour,
-                     pinned: store.isPinned(id) && !store.menuBarIconOnly, compact: true, traveling: traveling) {
+                     pinned: store.isPinned(id) && !store.menuBarIconOnly, compact: true) {
             if !store.menuBarIconOnly {
                 IconButton(systemImage: store.isPinned(id) ? "pin.slash" : "pin",
                            help: store.isPinned(id) ? "Remove from menu bar" : "Show in menu bar",

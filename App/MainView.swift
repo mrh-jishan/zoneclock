@@ -4,14 +4,13 @@ import WidgetKit
 struct ContentView: View {
     @EnvironmentObject private var store: ZoneStore
     @State private var showingPicker = false
-    @State private var travelMinutes: Double = 0
 
     var body: some View {
         NavigationStack {
             TimelineView(.everyMinute) { context in
-                let date = context.date.addingTimeInterval(travelMinutes * 60)
+                let date = context.date
                 List {
-                    HeroClock(date: date, use24Hour: store.use24Hour, traveling: travelMinutes != 0)
+                    HeroClock(date: date, use24Hour: store.use24Hour)
                         .padding(.vertical, 6)
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
@@ -21,7 +20,7 @@ struct ContentView: View {
                             emptyState
                         }
                         ForEach(store.ids, id: \.self) { id in
-                            ZoneListRow(id: id, date: date, traveling: travelMinutes != 0)
+                            ZoneListRow(id: id, date: date)
                         }
                         .onDelete { store.ids.remove(atOffsets: $0) }
                         .onMove { store.ids.move(fromOffsets: $0, toOffset: $1) }
@@ -77,13 +76,6 @@ struct ContentView: View {
                 .listStyle(.insetGrouped)
                 #endif
                 .animation(.snappy, value: store.ids)
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    TimeTravelControl(minutes: $travelMinutes)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(.bar)
-                        .overlay(alignment: .top) { Divider() }
-                }
             }
             .navigationTitle("ZoneClock")
             .toolbar {
@@ -155,12 +147,11 @@ private struct ZoneListRow: View {
     @EnvironmentObject private var store: ZoneStore
     let id: String
     let date: Date
-    let traveling: Bool
     @State private var hovering = false
 
     var body: some View {
         ZoneClockRow(id: id, date: date, use24Hour: store.use24Hour,
-                     pinned: store.isPinned(id) && store.showMenuBar, traveling: traveling) {
+                     pinned: store.isPinned(id) && store.showMenuBar) {
             #if os(macOS)
             HStack(spacing: 4) {
                 IconButton(systemImage: store.isPinned(id) ? "pin.slash" : "pin",
