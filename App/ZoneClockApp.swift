@@ -3,37 +3,120 @@ import WidgetKit
 
 @main
 struct ZoneClockApp: App {
+    @StateObject private var store = ZoneStore.shared
+    #if os(macOS)
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    #endif
+
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: "main") {
             ContentView()
+                .environmentObject(store)
                 #if os(macOS)
                 .frame(minWidth: 420, minHeight: 520)
+                .background(WindowOpenerCapture())
                 #endif
         }
         #if os(macOS)
         .defaultSize(width: 460, height: 640)
         #endif
+
     }
 }
+
+#if os(macOS)
+import AppKit
+import ServiceManagement
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        if UserDefaults.standard.object(forKey: "showInDock") as? Bool == false {
+            NSApp.setActivationPolicy(.accessory)
+        }
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        StatusBarController.shared.start()
+    }
+
+    /// Clicking the Dock icon with no window open brings the window back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if !hasVisibleWindows { MainWindow.show() }
+        return true
+    }
+
+    /// Keep running in the menu bar when the last window closes.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+}
+#endif
 
 /// The app's own list of zones (the widget has its own per-widget list, set from "Edit Widget").
 @MainActor
 final class ZoneStore: ObservableObject {
-    @Published var ids: [String] { didSet { save() } }
-    @Published var use24Hour: Bool { didSet { UserDefaults.standard.set(use24Hour, forKey: "use24Hour") } }
+    static let shared = ZoneStore()
+    private let defaults = UserDefaults.standard
+
+    @Published var ids: [String] { didSet { defaults.set(ids, forKey: "zones"); menuBarIds.removeAll { !ids.contains($0) } } }
+    @Published var use24Hour: Bool { didSet { defaults.set(use24Hour, forKey: "use24Hour") } }
+    /// Zones pinned to the macOS menu bar, kept in the same order as `ids`.
+    @Published var menuBarIds: [String] { didSet { defaults.set(menuBarIds, forKey: "menuBarZones") } }
+    @Published var showMenuBar: Bool { didSet { defaults.set(showMenuBar, forKey: "showMenuBar") } }
+    @Published var showInDock: Bool {
+        didSet {
+            defaults.set(showInDock, forKey: "showInDock")
+            #if os(macOS)
+            NSApp.setActivationPolicy(showInDock ? .regular : .accessory)
+            if showInDock { NSApp.activate(ignoringOtherApps: true) }
+            #endif
+        }
+    }
+    /// Ticks on every minute boundary so the menu bar text stays current.
+    @Published private(set) var now = Date.now
+    private var timer: Timer?
 
     init() {
-        ids = UserDefaults.standard.stringArray(forKey: "zones") ?? Array(ZoneInfo.starterIdentifiers.prefix(5))
-        use24Hour = UserDefaults.standard.object(forKey: "use24Hour") as? Bool ?? ZoneInfo.localeUses24Hour
+        let ids = defaults.stringArray(forKey: "zones") ?? Array(ZoneInfo.starterIdentifiers.prefix(5))
+        self.ids = ids
+        use24Hour = defaults.object(forKey: "use24Hour") as? Bool ?? ZoneInfo.localeUses24Hour
+        // Default: the first two zones that aren't local time (the system clock already shows that).
+        menuBarIds = defaults.stringArray(forKey: "menuBarZones")
+            ?? Array(ids.filter { $0 != TimeZone.current.identifier }.prefix(2))
+        showMenuBar = defaults.object(forKey: "showMenuBar") as? Bool ?? true
+        showInDock = defaults.object(forKey: "showInDock") as? Bool ?? true
+        scheduleTick()
     }
 
-    private func save() { UserDefaults.standard.set(ids, forKey: "zones") }
+    private func scheduleTick() {
+        let next = (Calendar.current.dateInterval(of: .minute, for: .now)?.end ?? .now.addingTimeInterval(60))
+        let t = Timer(fire: next.addingTimeInterval(0.05), interval: 0, repeats: false) { [weak self] _ in
+            Task { @MainActor in
+                self?.now = .now
+                self?.scheduleTick()
+            }
+        }
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
+    }
 
     func add(_ id: String) { if !ids.contains(id) { ids.append(id) } }
+
+    func isPinned(_ id: String) -> Bool { menuBarIds.contains(id) }
+
+    func togglePin(_ id: String) {
+        if isPinned(id) { menuBarIds.removeAll { $0 == id } }
+        else { menuBarIds = ids.filter { $0 == id || menuBarIds.contains($0) } }
+    }
+
+    /// e.g. "NY 7:18 AM", same style as the system clock.
+    func menuBarText(for id: String) -> String {
+        let tz = TimeZone(identifier: id) ?? .current
+        let ampm = ZoneInfo.amPM(now, in: tz, use24Hour: use24Hour)
+        return "\(ZoneInfo.shortCode(id)) \(ZoneInfo.time(now, in: tz, use24Hour: use24Hour))\(ampm.isEmpty ? "" : " " + ampm)"
+    }
 }
 
 struct ContentView: View {
-    @StateObject private var store = ZoneStore()
+    @EnvironmentObject private var store: ZoneStore
     @State private var showingPicker = false
 
     var body: some View {
@@ -42,13 +125,26 @@ struct ContentView: View {
                 List {
                     Section {
                         ForEach(store.ids, id: \.self) { id in
-                            ClockRow(id: id, date: context.date, use24Hour: store.use24Hour)
+                            HStack(spacing: 8) {
+                                #if os(macOS)
+                                PinButton(id: id)
+                                #endif
+                                ClockRow(id: id, date: context.date, use24Hour: store.use24Hour)
+                            }
                         }
                         .onDelete { store.ids.remove(atOffsets: $0) }
                         .onMove { store.ids.move(fromOffsets: $0, toOffset: $1) }
                     } header: {
                         Text(ZoneInfo.longDate(context.date, in: .current))
                     }
+
+                    #if os(macOS)
+                    Section("Menu Bar") {
+                        Toggle("Show clocks in the menu bar", isOn: $store.showMenuBar).toggleStyle(.switch)
+                        Text("Click the pin next to a city to show it in the menu bar. Hold ⌘ and drag a city in the menu bar to move it.")
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
+                    #endif
 
                     Section("Widget") {
                         Label {
@@ -71,10 +167,7 @@ struct ContentView: View {
                     Button { showingPicker = true } label: { Label("Add Time Zone", systemImage: "plus") }
                 }
                 ToolbarItem {
-                    Toggle(isOn: $store.use24Hour) { Text("24h") }
-                    #if os(macOS)
-                        .toggleStyle(.checkbox)
-                    #endif
+                    TwentyFourHourSwitch()
                 }
                 #if os(iOS)
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
@@ -94,6 +187,159 @@ struct ContentView: View {
         #endif
     }
 }
+
+private struct TwentyFourHourSwitch: View {
+    @EnvironmentObject private var store: ZoneStore
+    var body: some View {
+        HStack(spacing: 6) {
+            Text("24h")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(store.use24Hour ? .primary : .secondary)
+            Toggle("24-Hour Clock", isOn: $store.use24Hour)
+                .toggleStyle(.switch)
+                .labelsHidden()
+                #if os(macOS)
+                .controlSize(.small)
+                #endif
+        }
+        .padding(.horizontal, 4)
+        .animation(.snappy, value: store.use24Hour)
+    }
+}
+
+#if os(macOS)
+private struct PinButton: View {
+    @EnvironmentObject private var store: ZoneStore
+    let id: String
+    var body: some View {
+        let pinned = store.isPinned(id)
+        Button { store.togglePin(id) } label: {
+            Image(systemName: pinned ? "pin.fill" : "pin")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(pinned ? Color.accentColor : Color.secondary.opacity(0.6))
+                .rotationEffect(.degrees(45))
+                .frame(width: 16, height: 16)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(pinned ? "Remove from menu bar" : "Show in menu bar")
+    }
+}
+
+/// The panel that drops down from the menu bar clock.
+/// Remembers SwiftUI's openWindow action so AppKit code can reopen the main window.
+private struct WindowOpenerCapture: View {
+    @Environment(\.openWindow) private var openWindow
+    var body: some View {
+        Color.clear.onAppear { MainWindow.openAction = openWindow }
+    }
+}
+
+struct MenuBarPanel: View {
+    @EnvironmentObject private var store: ZoneStore
+    var close: () -> Void = {}
+    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(ZoneInfo.longDate(context.date, in: .current))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.bottom, 6)
+                    ForEach(store.ids, id: \.self) { id in
+                        MenuClockRow(id: id, date: context.date)
+                    }
+                }
+            }
+            .padding(12)
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("24-hour clock")
+                    Spacer()
+                    Toggle("24-hour clock", isOn: $store.use24Hour).toggleStyle(.switch).labelsHidden().controlSize(.mini)
+                }
+                HStack {
+                    Text("Show in Dock")
+                    Spacer()
+                    Toggle("Show in Dock", isOn: $store.showInDock).toggleStyle(.switch).labelsHidden().controlSize(.mini)
+                }
+                HStack {
+                    Text("Open at login")
+                    Spacer()
+                    Toggle("Open at login", isOn: $launchAtLogin).toggleStyle(.switch).labelsHidden().controlSize(.mini)
+                        .onChange(of: launchAtLogin) { _, on in
+                            do {
+                                if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+                            } catch {
+                                launchAtLogin = SMAppService.mainApp.status == .enabled
+                            }
+                        }
+                }
+            }
+            .font(.callout)
+            .padding(12)
+
+            Divider()
+
+            HStack {
+                Button("Edit Time Zones...") {
+                    close()
+                    MainWindow.show()
+                }
+                Spacer()
+                Button("Quit") { NSApp.terminate(nil) }
+            }
+            .buttonStyle(.borderless)
+            .padding(12)
+        }
+        .frame(width: 300)
+    }
+}
+
+private struct MenuClockRow: View {
+    @EnvironmentObject private var store: ZoneStore
+    let id: String
+    let date: Date
+
+    var body: some View {
+        let tz = TimeZone(identifier: id) ?? .current
+        let day = ZoneInfo.isDaytime(date, in: tz)
+        HStack(spacing: 8) {
+            Button { store.togglePin(id) } label: {
+                Image(systemName: store.isPinned(id) ? "pin.fill" : "pin")
+                    .rotationEffect(.degrees(45))
+                    .foregroundStyle(store.isPinned(id) ? Color.accentColor : Color.secondary.opacity(0.5))
+                    .frame(width: 14)
+            }
+            .buttonStyle(.plain)
+            .help(store.isPinned(id) ? "Remove from menu bar" : "Show in menu bar")
+            Image(systemName: day ? "sun.max.fill" : "moon.fill")
+                .font(.caption)
+                .foregroundStyle(day ? .orange : .indigo)
+                .frame(width: 14)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(ZoneInfo.city(id)).font(.callout.weight(.semibold))
+                Text("\(ZoneInfo.shortDate(date, in: tz)) · \(ZoneInfo.relativeOffset(tz, at: date))")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+            Spacer()
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(ZoneInfo.time(date, in: tz, use24Hour: store.use24Hour))
+                    .font(.system(size: 18, weight: .medium, design: .rounded))
+                    .monospacedDigit()
+                Text(ZoneInfo.amPM(date, in: tz, use24Hour: store.use24Hour))
+                    .font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+#endif
 
 private struct ClockRow: View {
     let id: String

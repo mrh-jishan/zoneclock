@@ -1,0 +1,92 @@
+#if os(macOS)
+import AppKit
+import Combine
+import SwiftUI
+
+/// Puts each pinned city in the menu bar as its own native status item, so it uses the
+/// system menu bar font (same as the clock, battery and Wi-Fi) and can be Cmd-dragged
+/// to a new spot. macOS remembers each item's position through its autosave name.
+@MainActor
+final class StatusBarController: NSObject {
+    static let shared = StatusBarController()
+
+    private var items: [String: NSStatusItem] = [:]
+    private var cancellable: AnyCancellable?
+    private let popover = NSPopover()
+    private let globeKey = "__globe"
+    private var store: ZoneStore { ZoneStore.shared }
+
+    func start() {
+        popover.behavior = .transient
+        popover.animates = true
+        popover.contentViewController = NSHostingController(
+            rootView: MenuBarPanel(close: { [weak self] in self?.popover.performClose(nil) })
+                .environmentObject(ZoneStore.shared)
+        )
+        // Re-sync after every store change (pins, 24h, the minute tick).
+        cancellable = store.objectWillChange
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.sync() }
+        sync()
+    }
+
+    private func sync() {
+        var wanted: [String] = []
+        if store.showMenuBar {
+            wanted = store.ids.filter(store.menuBarIds.contains)
+            if wanted.isEmpty { wanted = [globeKey] }
+        }
+
+        for (key, item) in items where !wanted.contains(key) {
+            NSStatusBar.system.removeStatusItem(item)
+            items[key] = nil
+        }
+
+        // Add right-to-left so a fresh set of items appears in list order.
+        for key in wanted.reversed() where items[key] == nil {
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+            item.autosaveName = "ZoneClock.\(key)"
+            item.button?.target = self
+            item.button?.action = #selector(toggle(_:))
+            items[key] = item
+        }
+
+        for (key, item) in items {
+            guard let button = item.button else { continue }
+            if key == globeKey {
+                button.title = ""
+                button.image = NSImage(systemSymbolName: "globe", accessibilityDescription: "ZoneClock")
+            } else {
+                button.image = nil
+                button.title = store.menuBarText(for: key)
+                button.toolTip = ZoneInfo.city(key)
+            }
+        }
+    }
+
+    @objc private func toggle(_ sender: NSStatusBarButton) {
+        if popover.isShown {
+            popover.performClose(nil)
+        } else {
+            popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .minY)
+            popover.contentViewController?.view.window?.makeKey()
+            NSApp.activate(ignoringOtherApps: true)
+        }
+    }
+}
+
+/// Opens (or brings back) the main window from AppKit code.
+@MainActor
+enum MainWindow {
+    static var openAction: OpenWindowAction?
+
+    static func show() {
+        if let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix("main") == true && $0.canBecomeMain }) {
+            window.makeKeyAndOrderFront(nil)
+        } else {
+            openAction?(id: "main")
+        }
+        NSApp.activate(ignoringOtherApps: true)
+    }
+}
+#endif

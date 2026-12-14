@@ -24,6 +24,13 @@ enum ZoneInfo {
         return last.replacingOccurrences(of: "_", with: " ")
     }
 
+    /// Short label for tight spaces like the menu bar: "NY", "LA", "KL", "LON", "TOK".
+    static func shortCode(_ id: String) -> String {
+        let words = city(id).split(separator: " ").filter { $0.first?.isLetter == true }
+        if words.count > 1 { return words.compactMap(\.first).map(String.init).joined().uppercased() }
+        return String(city(id).prefix(3)).uppercased()
+    }
+
     static func region(_ id: String) -> String {
         let parts = id.split(separator: "/")
         guard parts.count > 1 else { return "" }
